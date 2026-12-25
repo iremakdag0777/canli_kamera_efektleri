@@ -1,31 +1,37 @@
-# adim2_filtreler.py
-import time
+# ADIM 2 — Geçen haftanın filtreleri canlı görüntüde.
+# 0-5 filtre seçer, q çıkar.
 
 from src.core import islemler as F
-from src.core.efektler import FpsSayaci, yaz
+from src.core.efektler import yaz
 from src.gui.kaynak import goster, kareler
 
-KAYNAK = 0  # kameran yoksa: "ornek/oda.mp4"
+KAYNAK = 0  # Kameran yoksa: "ornek/oda.mp4"
 
+# Tuş: (Filtre adı, uygulanacak fonksiyon)
 FILTRELER = {
-    "0": ("Normal", lambda k: k),
-    "1": ("Gri", F.gri),
-    "2": ("Negatif", F.negatif),
-    "3": ("Sepya", F.sepya),
-    "4": ("Kenar", F.kenar),
-    "5": ("Eşik", F.esik),
-    "6": ("Bulanık", F.bulanik),
+    "0": ("Gri Tonlama", F.gri),
+    "1": ("Negatif", F.negatif),
+    "2": ("Sepya", F.sepya),
+    "3": ("Bulanik", F.bulanik),
+    "4": ("Kenar Algilama", F.kenar),
+    "5": ("Aynalama", F.aynala),
 }
 
 secili = "0"
-fps = FpsSayaci()
 
 for kare in kareler(KAYNAK):
-    ad, filtre = FILTRELER[secili]
-    hiz = fps.tik(time.perf_counter())
-    ekran = yaz(filtre(kare), f"{ad}  {hiz:.0f} FPS")
-    tus = goster("Filtreler", ekran)
-    if tus == "q":
-        break
+    ad, fonksiyon = FILTRELER[secili]
+
+    sonuc = fonksiyon(kare.copy())
+
+    ekran = yaz(
+        sonuc,
+        f"{ad} | 0-5: Filtre sec | q: Cikis"
+    )
+
+    tus = goster("Canli Filtreler", ekran)
+
     if tus in FILTRELER:
         secili = tus
+    elif tus == "q":
+        break
